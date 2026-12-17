@@ -1,0 +1,55 @@
+name: Docker smoke test
+
+# Proves the one-command promise in the README:
+#   cp .env.example .env
+#   docker compose up --build --exit-code-from tests
+# Expects a `tests` service in docker-compose.yml (see Dockerfile).
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Keeps the workflow green until the solution skeleton exists (card 6).
+      - name: Detect .NET project
+        id: dotnet-project
+        run: |
+          if find . \( -name '*.sln' -o -name '*.csproj' \) | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No .NET project yet. Skipping Docker tests."
+          fi
+
+      - name: Prepare environment (same step a recruiter would do)
+        if: steps.dotnet-project.outputs.found == 'true'
+        run: cp .env.example .env
+
+      - name: Run tests with Docker Compose
+        if: steps.dotnet-project.outputs.found == 'true'
+        run: docker compose up --build --exit-code-from tests
+
+      - name: Show container logs on failure
+        if: failure() && steps.dotnet-project.outputs.found == 'true'
+        run: docker compose logs
+
+      - name: Tear down
+        if: always() && steps.dotnet-project.outputs.found == 'true'
+        run: docker compose down -v
