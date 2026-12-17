@@ -37,6 +37,21 @@ The point is to show judgment: what AI produced, what I changed or rejected, and
   - Note: `--no-restore` was required inside the sandbox; run plain `dotnet test` locally before committing.
 - **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
 
+### 2026-12-17 - Card #8 - AnticipationRequest aggregate with validation rules and tests
+- **Tool:** Antigravity
+- **What I asked:** Implement card #8 tests-first (`AnticipationRequest`, `AnticipationStatus`, validation error type, and `DomainValidationException`) following `AGENTS.md`, `constitution.md`, `spec.md` (with BR-5), `plan.md`, and ADRs `0001`–`0015`; propose options for the validation error representation, record the chosen `ValidationError` enum as ADR-0016, and verify with `dotnet build`, `dotnet test`, and 5 mutation checks.
+- **What it produced:**
+  - `docs/decisions/0016-validation-error-is-an-enum.md` and index update in `docs/decisions/README.md`.
+  - `tests/Domain.Tests/AnticipationRequestTests.cs` (written first, using fixed `DateOnly(2026, 12, 17)`).
+  - `src/Domain/AnticipationStatus.cs`, `src/Domain/ValidationError.cs`, `src/Domain/DomainValidationException.cs`, and `src/Domain/AnticipationRequest.cs` (`MaxTermInDays = 180`, `Validate`, `Create`, `Process`, `Restore`).
+- **What I changed or rejected, and why:** Confirmed Option A (`enum ValidationError`) with enum names joined by `", "` in `DomainValidationException.Message` so no presentation sentences live in the Domain layer. *(Review the diff and note any edits you make before committing.)*
+- **How I verified it:**
+  - Confirmed `AnticipationRequestTests` failed to compile before implementation (`CS0103`).
+  - Ran `dotnet build --no-restore` (0 warnings, 0 errors) and `dotnet test --no-restore` (35/35 passed in `Domain.Tests`, 1/1 in `Application.Tests`).
+  - Ran 5 single-bug mutations (`<` -> `<=`, `MaxTermInDays` `180` -> `181`, removed `Pending` check in `Process`, removed face value check, removed blank id checks); confirmed 4, 1, 3, 4, and 6 test failures respectively, then reverted each and re-ran build and tests.
+  - Note: `--no-restore` was required inside the sandbox due to NuGet restore mutex access on `/run/user/1000`; run plain `dotnet test` locally before committing.
+- **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
+
 ## Levels of ownership (for the README and the interview)
 - **Built and understood by me:**
 - **AI-assisted, verified and explainable by me:**

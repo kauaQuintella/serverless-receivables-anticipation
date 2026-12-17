@@ -37,6 +37,7 @@ Seller, Funder, System
 | BR-2 | Reject if the due date is in the past, the value is zero or negative, or the term is over 180 days. |
 | BR-3 | The monthly interest rate is fixed and identical for all requests. |
 | BR-4 | The discount is calculated at submission. During asynchronous processing, the system re-validates BR-2 and sets the status to APPROVED or REJECTED. |
+| BR-5 | sellerId and receivableId must not be empty or blank. |
 
 ## 7. Acceptance criteria
 <!-- Given / When / Then. Each one should map to at least one test. -->
