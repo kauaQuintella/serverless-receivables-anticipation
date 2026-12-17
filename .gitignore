@@ -1,0 +1,14 @@
+# Local environment (commit .env.example, never .env)
+.env
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Editors
+.idea/
+
+# AWS SAM build output
+.aws-sam/

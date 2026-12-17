@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      dynamodb:
+        image: amazon/dynamodb-local
+        ports:
+          - 8000:8000
+      sqs:
+        image: softwaremill/elasticmq-native
+        ports:
+          - 9324:9324
+    steps:
+      - uses: actions/checkout@v4
+
+      # Keeps the workflow green until the solution skeleton exists (card 6).
+      - name: Detect .NET project
+        id: dotnet-project
+        run: |
+          if find . \( -name '*.sln' -o -name '*.csproj' \) | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No .NET project yet. Skipping build and tests."
+          fi
+
+      # Single source of truth: the same variables used locally (.env.example).
+      - name: Load environment from .env.example
+        if: steps.dotnet-project.outputs.found == 'true'
+        run: grep -Ev '^\s*(#|$)' .env.example >> "$GITHUB_ENV"
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.dotnet-project.outputs.found == 'true'
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Wait for local services
+        if: steps.dotnet-project.outputs.found == 'true'
+        run: |
+          for port in 8000 9324; do
+            timeout 30 bash -c "until (echo > /dev/tcp/localhost/$port) 2>/dev/null; do sleep 1; done"
+          done
+
+      - name: Restore
+        if: steps.dotnet-project.outputs.found == 'true'
+        run: dotnet restore
+
+      - name: Build
+        if: steps.dotnet-project.outputs.found == 'true'
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Test
+        if: steps.dotnet-project.outputs.found == 'true'
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+  validate-template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint SAM / CloudFormation template
+        if: ${{ hashFiles('infra/template.yaml') != '' }}
+        run: |
+          pip install cfn-lint
+          cfn-lint infra/template.yaml
