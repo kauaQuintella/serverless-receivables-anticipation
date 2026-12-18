@@ -52,6 +52,21 @@ The point is to show judgment: what AI produced, what I changed or rejected, and
   - Note: `--no-restore` was required inside the sandbox due to NuGet restore mutex access on `/run/user/1000`; run plain `dotnet test` locally before committing.
 - **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
 
+### 2026-12-18 - Card #9 - CreateAnticipationRequest service with idempotency (fake repository)
+- **Tool:** Antigravity (Gemini 4 Hydrogen (High))
+- **What I asked:** Implement card #9 tests-first (`CreateAnticipationRequestService`, ports, command, result, and options) following `AGENTS.md`, `constitution.md`, `spec.md`, `plan.md`, and ADRs `0001`–`0021`; propose and record ADRs `0022`–`0024` for open design choices (`CancellationToken`, command shape with `decimal FaceValue`, and result record with static factories); verify with `dotnet build`, `dotnet test`, and 5 mutation checks.
+- **What it produced:**
+  - `docs/decisions/0022-async-methods-accept-cancellation-token.md`, `docs/decisions/0023-create-command-carries-decimal-face-value.md`, `docs/decisions/0024-result-record-with-outcome-and-factory-methods.md`, and index entries in `docs/decisions/README.md`.
+  - `tests/Application.Tests/CreateAnticipationRequestServiceTests.cs` (written first, replacing `UnitTest1.cs`, using `FakeClock`, `NSubstitute`, and `FluentAssertions`).
+  - `src/Application/IClock.cs`, `IRequestRepository.cs`, `IRequestPublisher.cs`, `AnticipationOptions.cs`, `CreateAnticipationRequestCommand.cs`, `CreateAnticipationRequestResult.cs`, and `CreateAnticipationRequestService.cs`.
+- **What I should review:** Check that `CreateAnticipationRequestService` reads `IClock.UtcNow` once, converts `decimal FaceValue` to `Money` and calls `AnticipationRequest.Validate` before `Create`, enforces atomic `TryAddAsync` -> `GetAsync` idempotency, saves before publishing, lets publisher/repository exceptions propagate, and throws `InvalidOperationException` if `GetAsync` returns `null` after `TryAddAsync` returns `false`.
+- **How I verified it:**
+  - Confirmed `CreateAnticipationRequestServiceTests` failed to compile (`CS0246`) before implementing `src/Application`.
+  - Ran `dotnet build --no-restore` (0 warnings, 0 errors) and `dotnet test --no-restore` (`Domain.Tests`: 35/35 passed; `Application.Tests`: 19/19 passed).
+  - Ran 5 single-bug mutations (skip pre-save validation, publish on duplicate, publish before save, return new request on duplicate, swallow publisher exception); confirmed 12, 1, 5, 1, and 1 test failures respectively, then reverted each and re-ran build and tests.
+  - Note: `--no-restore` was required inside the sandbox due to NuGet restore mutex access on `/run/user/1000`; run plain `dotnet test` locally before committing.
+- **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
+
 ## Levels of ownership (for the README and the interview)
 - **Built and understood by me:**
 - **AI-assisted, verified and explainable by me:**

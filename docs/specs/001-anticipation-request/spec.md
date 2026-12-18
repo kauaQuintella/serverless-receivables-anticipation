@@ -52,11 +52,12 @@ Seller, Funder, System
 - Date rollover in queue: A request submitted right before midnight passes initial validation, but by the time the SQS worker processes it, the due date is in the past (resulting in REJECTED).
 - Same pair with a different value or due date: the original request is returned unchanged; the new data is ignored.
 - If saving succeeds but queuing fails, the request stays PENDING, even if resent. Known limitation of the MVP.
+- Saved but not queued: the error is returned to the caller and the request stays PENDING. A resend returns the existing request and does not queue again. Known MVP limitation.
 
 ## 9. Assumptions
 <!-- Simplifications that are NOT real business or regulatory rules. -->
 - The monthly interest rate is a single fixed value loaded from environment configuration (e.g., 2% per month) rather than dynamically calculated per seller or risk profile.
-- "Today" is based on UTC. A due date of today is accepted (discount = 0).
+- "Today" is the UTC date, taken from the clock. A due date of today is accepted (discount = 0).
 - The discount is rounded to 2 decimal places.
 
 ## 10. Open questions
