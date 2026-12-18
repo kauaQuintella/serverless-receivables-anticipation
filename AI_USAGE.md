@@ -67,6 +67,22 @@ The point is to show judgment: what AI produced, what I changed or rejected, and
   - Note: `--no-restore` was required inside the sandbox due to NuGet restore mutex access on `/run/user/1000`; run plain `dotnet test` locally before committing.
 - **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
 
+
+### 2026-12-18 - Card #28 - ProcessAnticipationRequest service (fake repository)
+- **Tool:** Antigravity
+- **What I asked:** Implement card #28 tests-first (`ProcessAnticipationRequestService`, `IRequestRepository.TryUpdateStatusAsync`, command, and result) following `AGENTS.md`, `constitution.md`, `spec.md`, `plan.md`, and ADRs `0001`–`0027`; record the command and result shape decisions as ADRs `0028` and `0029`; verify with `dotnet build`, `dotnet test`, and 4 mutation checks.
+- **What it produced:**
+  - `docs/decisions/0028-process-result-record-with-outcome-and-factory-methods.md`, `docs/decisions/0029-process-command-is-a-sealed-record-with-ids.md`, and index entries (`0025`–`0029`) in `docs/decisions/README.md`.
+  - `tests/Application.Tests/ProcessAnticipationRequestServiceTests.cs` (written first, using `NUnit`, `FluentAssertions`, `NSubstitute` for `IClock`, and an `InMemoryRequestRepository` that clones via `AnticipationRequest.Restore` and enforces `Pending` in `TryUpdateStatusAsync`).
+  - `src/Application/IRequestRepository.cs` (`TryUpdateStatusAsync`), `ProcessAnticipationRequestCommand.cs`, `ProcessAnticipationRequestResult.cs`, and `ProcessAnticipationRequestService.cs`.
+- **What I should review:** Check that `ProcessAnticipationRequestService` reads `_clock.UtcNow` once, throws `InvalidOperationException` when `GetAsync` returns `null`, returns `AlreadyProcessed` without saving when `Process(today)` returns `false`, calls `TryUpdateStatusAsync` and maps `false` to `AlreadyProcessed`, leaves `Discount` unchanged, and lets repository exceptions propagate. Also verify the ADRs (`0028`, `0029`) and `README.md` index entries.
+- **How it verified it:**
+  - Confirmed `ProcessAnticipationRequestServiceTests` failed to compile (`CS0246`/`CS0103`) before implementing `src/Application/`.
+  - Ran `dotnet build --no-restore` (0 warnings, 0 errors) and `dotnet test --no-restore` (`Domain.Tests`: 35/35 passed; `Application.Tests`: 31/31 passed, including all 19 card #9 tests).
+  - Ran 4 single-bug mutations (save when `Process` is `false`, ignore `false` from `TryUpdateStatusAsync`, save wrong status, swallow not-found); confirmed 3, 1, 1, and 1 failures respectively, then reverted each and re-ran build and tests.
+  - Note: `--no-restore` was required inside the sandbox due to NuGet restore mutex access on `/run/user/1000`; run plain `dotnet test` locally before committing.
+- **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
+
 ## Levels of ownership (for the README and the interview)
 - **Built and understood by me:**
 - **AI-assisted, verified and explainable by me:**
