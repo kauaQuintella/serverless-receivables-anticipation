@@ -44,7 +44,9 @@ jobs:
 
       - name: Run tests with Docker Compose
         if: steps.dotnet-project.outputs.found == 'true'
-        run: docker compose up --build --exit-code-from tests
+        run: |
+          docker compose build tests
+          docker compose run --rm tests
 
       - name: Show container logs on failure
         if: failure() && steps.dotnet-project.outputs.found == 'true'
