@@ -53,6 +53,8 @@ Seller, Funder, System
 - Same pair with a different value or due date: the original request is returned unchanged; the new data is ignored.
 - If saving succeeds but queuing fails, the request stays PENDING, even if resent. Known limitation of the MVP.
 - Saved but not queued: the error is returned to the caller and the request stays PENDING. A resend returns the existing request and does not queue again. Known MVP limitation.
+- Message for a request that does not exist: processing fails, SQS retries, and the message ends in the DLQ.
+- Two workers process the same request at the same time: only the first status update succeeds. The other one does nothing.
 
 ## 9. Assumptions
 <!-- Simplifications that are NOT real business or regulatory rules. -->
