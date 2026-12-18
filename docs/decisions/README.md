@@ -47,3 +47,5 @@ Copy `0000-template.md`, number it in sequence (`0001-...`), and add it to the i
 | [0027](0027-process-service-returns-result-with-outcome.md)            | The process service returns a result with an outcome                                  | Accepted |
 | [0028](0028-process-result-record-with-outcome-and-factory-methods.md) | ProcessAnticipationRequestResult is a sealed record with Outcome and static factories | Accepted |
 | [0029](0029-process-command-is-a-sealed-record-with-ids.md)            | ProcessAnticipationRequestCommand is a positional sealed record with ids              | Accepted |
+| [0034](0034-awssdk-dynamodbv2-v3.md)                                   | Use AWSSDK.DynamoDBv2 3.7.x in Infrastructure                                         | Accepted |
+| [0035](0035-nunit-setup-fixture-for-per-run-table.md)                  | Manage the per-run integration test table in an NUnit SetUpFixture                    | Accepted |
