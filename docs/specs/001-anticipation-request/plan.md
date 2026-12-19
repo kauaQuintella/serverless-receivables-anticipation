@@ -101,6 +101,7 @@ HTTP responses **(suggestion)**: `201` created, `200` existing request returned,
 | Smoke | Full flow in Docker (`docker compose up --build --exit-code-from tests`). Only if time allows. | Docker Compose |
 
 Tests are written first where possible. Time is injected with `IClock`, so the "date rollover" case in the spec is testable.
+Repository integration tests live in `tests/Infrastructure.Tests` and API Gateway handler unit tests live in `tests/Functions.Tests`.
 
 ## 9. Infrastructure and running locally
 - **Cloud:** `infra/template.yaml` (SAM): table, queue, DLQ, two Lambdas, API, least-privilege IAM. Built after the code (card 13).
