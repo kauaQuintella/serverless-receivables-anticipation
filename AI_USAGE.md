@@ -83,6 +83,26 @@ The point is to show judgment: what AI produced, what I changed or rejected, and
   - Note: `--no-restore` was required inside the sandbox due to NuGet restore mutex access on `/run/user/1000`; run plain `dotnet test` locally before committing.
 - **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
 
+### 2026-12-19 - Card #11 & Issue #26 - Lambda handler for API Gateway and ValidationError messages
+- **Tool:** Antigravity
+- **What I asked:** Implement card #11 (`CreateAnticipationRequestHandler`, DTOs, Base64 decoding, strict body parsing) and issue #26 (`ValidationErrorMapper`) tests-first in a new `tests/Functions.Tests` project following ADRs `0001`–`0040`; record choices #1–#5 as ADRs `0041`–`0043`; verify with `dotnet build`, `dotnet test`, and 4 mutation checks; update docs (`docs/decisions/README.md`, `plan.md`, `AGENTS.md`).
+- **What it produced:**
+  - `docs/decisions/0041-register-lambda-serializer-attribute-now.md`, `0042-single-parameter-api-gateway-handler.md`, `0043-strict-jsondocument-request-body-parsing.md`, and updated `docs/decisions/README.md` (added `0030`–`0033`, pending placeholders for `0036`–`0040`, and `0041`–`0043`).
+  - `tests/Functions.Tests/Functions.Tests.csproj` (added to `AnticipationService.slnx`) and `CreateAnticipationRequestHandlerTests.cs` (written first).
+  - `src/Functions/Functions.csproj` (`Amazon.Lambda.APIGatewayEvents` `3.0.1`, `Amazon.Lambda.Core` `3.4.0`, `Amazon.Lambda.Serialization.SystemTextJson` `3.0.1`), `AnticipationRequestContracts.cs`, `ValidationErrorMapper.cs`, and `CreateAnticipationRequestHandler.cs`.
+  - Updated `docs/specs/001-anticipation-request/plan.md` section 8 and `AGENTS.md` (`Repo layout` and `Progress`).
+- **What I should review:** Review the `ValidationErrorMapper` and `InvalidRequestBody` message wording, the strict `JsonDocument` parsing rules in `CreateAnticipationRequestHandler`, the `[assembly: LambdaSerializer(...)]` attribute, ADRs `0041`–`0043`, and update the `0036`–`0040` links in `docs/decisions/README.md` after adding those files.
+- **How it was verified:**
+  - Restored `Amazon.Lambda.*` packages outside the sandbox (sandbox NuGet mutex error on `/run/user/1000`).
+  - Confirmed `tests/Functions.Tests` failed to compile (`CS0246`) before implementing `src/Functions`.
+  - Ran `dotnet build --no-restore` (0 warnings, 0 errors) and `dotnet test --no-restore` (`Domain.Tests`: 35/35, `Application.Tests`: 31/31, `Functions.Tests`: 22/22 passed).
+  - Ran 4 single-bug mutations: (a) swap `201`/`200` (4 failed), (b) return `200` for `Invalid` (7 failed), (c) remove Base64 decoding (1 failed), (d) call service on invalid body (caught gap, added `_clock.DidNotReceive().UtcNow`, then 8 failed). Reverted all and re-ran `Functions.Tests` (22/22 passed).
+- **What was NOT verified:**
+  - `Infrastructure.Tests` (0/13 ran due to `Connection refused (localhost:8000)`; DynamoDB Local was not running in the sandbox).
+  - Actual AWS Lambda runtime invocation / `sam local invoke` (comes in card #13).
+  - Plain `dotnet test` (with restore) should be run locally with DynamoDB Local up before committing.
+- **What I learned (2 sentences, my own words):** *(Fill in your 2 sentences before committing.)*
+
 ## Levels of ownership (for the README and the interview)
 - **Built and understood by me:**
 - **AI-assisted, verified and explainable by me:**

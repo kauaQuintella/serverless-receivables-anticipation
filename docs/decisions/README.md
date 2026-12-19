@@ -47,5 +47,17 @@ Copy `0000-template.md`, number it in sequence (`0001-...`), and add it to the i
 | [0027](0027-process-service-returns-result-with-outcome.md)            | The process service returns a result with an outcome                                  | Accepted |
 | [0028](0028-process-result-record-with-outcome-and-factory-methods.md) | ProcessAnticipationRequestResult is a sealed record with Outcome and static factories | Accepted |
 | [0029](0029-process-command-is-a-sealed-record-with-ids.md)            | ProcessAnticipationRequestCommand is a positional sealed record with ids              | Accepted |
+| [0030](0030-integration-tests-in-infrastructure-tests-project.md)      | Integration tests live in a new tests/Infrastructure.Tests project                    | Accepted |
+| [0031](0031-dynamodb-low-level-client-with-explicit-mapper.md)         | The adapter uses the low-level DynamoDB client with an explicit mapper                | Accepted |
+| [0032](0032-explicit-storage-formats.md)                               | Values are stored with explicit formats                                               | Accepted |
+| [0033](0033-table-name-from-options-and-per-run-test-table.md)         | The table name comes from options, and each test run creates its own table            | Accepted |
 | [0034](0034-awssdk-dynamodbv2-v3.md)                                   | Use AWSSDK.DynamoDBv2 3.7.x in Infrastructure                                         | Accepted |
 | [0035](0035-nunit-setup-fixture-for-per-run-table.md)                  | Manage the per-run integration test table in an NUnit SetUpFixture                    | Accepted |
+| [0036](0036-http-api-v2-event.md)                                      | The handler uses the HTTP API (payload format v2) event                               | Accepted |
+| [0037](0037-explicit-dtos-and-error-body-contract.md)                  | The API uses explicit DTOs and a fixed error body                                     | Accepted |
+| [0038](0038-manual-wiring-composition-in-card-12.md)                   | The handler takes its service in the constructor; the real wiring comes in card 12    | Accepted |
+| [0039](0039-unexpected-errors-propagate-from-handler.md)               | Unexpected errors propagate out of the handler                                        | Accepted |
+| [0040](0040-functions-tests-in-new-project.md)                         | Handler tests live in a new tests/Functions.Tests project                             | Accepted |
+| [0041](0041-register-lambda-serializer-attribute-now.md)               | Register LambdaSerializer attribute in Functions now                                  | Accepted |
+| [0042](0042-single-parameter-api-gateway-handler.md)                   | API Gateway handler takes only the request event                                      | Accepted |
+| [0043](0043-strict-jsondocument-request-body-parsing.md)               | Strict camelCase JsonDocument parsing for the request body                            | Accepted |

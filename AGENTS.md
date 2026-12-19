@@ -64,7 +64,7 @@ Written in `plan.md` and marked "(suggestion)". Do not treat them as decided; co
 
 ## Repo layout
 - src/Domain, src/Application, src/Infrastructure, src/Functions
-- tests/Domain.Tests, tests/Application.Tests
+- tests/Domain.Tests, tests/Application.Tests, tests/Infrastructure.Tests, tests/Functions.Tests
 - infra/template.yaml
 - docs/constitution.md: project principles (read first)
 - docs/specs/001-anticipation-request/: spec.md, plan.md, tasks.md for this feature
@@ -89,8 +89,9 @@ Written in `plan.md` and marked "(suggestion)". Do not treat them as decided; co
 
 ## Progress
 `docs/specs/001-anticipation-request/tasks.md` is the source of truth. At the time of writing:
-spec, plan, ADRs 0001 to 0004 and the local DynamoDB setup are done. The next card is the solution skeleton.
-No .NET code exists yet.
+Domain, Application, the DynamoDB repository adapter (`Infrastructure`), and the API Gateway Lambda handler
+(`Functions`, card #11 and issue #26) with their unit/integration test projects are implemented.
+The next cards are the SQS publisher, `ProcessRequest` Lambda, and DLQ (card #12), followed by the SAM template (card #13).
 
 ## Definition of Done
 Tests pass, PR merged, docs updated if needed, AI_USAGE.md entry added, and the owner can explain it.
